@@ -1,65 +1,162 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Vacation = {
+  person: string;
+  date: string;
+};
 
 export default function Home() {
+  const [person, setPerson] = useState("");
+  const [date, setDate] = useState("");
+  const [vacations, setVacations] = useState<Vacation[]>([]);
+
+  useEffect(() => {
+    const savedVacations = localStorage.getItem("vacations");
+
+    if (savedVacations) {
+      setVacations(JSON.parse(savedVacations));
+    }
+  }, []);
+
+  const handleSave = () => {
+    if (!person || !date) {
+      alert("Please enter a person and a date");
+      return;
+    }
+
+    const newVacation: Vacation = {
+      person,
+      date,
+    };
+
+    const updatedVacations = [...vacations, newVacation];
+
+    setVacations(updatedVacations);
+    localStorage.setItem("vacations", JSON.stringify(updatedVacations));
+
+    setPerson("");
+    setDate("");
+  };
+
+  const handleDelete = (index: number) => {
+    const updatedVacations = vacations.filter((_, i) => i !== index);
+
+    setVacations(updatedVacations);
+    localStorage.setItem("vacations", JSON.stringify(updatedVacations));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-gray-100 to-slate-200 px-6 py-10">
+      <section className="mx-auto w-full max-w-2xl">
+        <div className="mb-8 text-center">
+          <span className="inline-flex rounded-full bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-700">
+            Vacation Management
+          </span>
+
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-900">
+            Vacations
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="mt-3 text-gray-600">
+            Register a person and save their vacation date locally.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-gray-200">
+          <div className="grid gap-5">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Person name
+              </label>
+
+              <input
+                type="text"
+                placeholder="Example: Diego Trejo"
+                value={person}
+                onChange={(e) => setPerson(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Vacation date
+              </label>
+
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+              />
+            </div>
+
+            <button
+              onClick={handleSave}
+              className="mt-2 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-700 active:scale-[0.99]"
+            >
+              Save Vacation
+            </button>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <div className="mt-8 rounded-3xl bg-white p-8 shadow-xl ring-1 ring-gray-200">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">
+                Registered vacations
+              </h2>
+
+              <p className="mt-1 text-sm text-gray-500">
+                Total records: {vacations.length}
+              </p>
+            </div>
+          </div>
+
+          {vacations.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
+              <p className="font-semibold text-gray-700">
+                No vacations registered yet.
+              </p>
+
+              <p className="mt-2 text-sm text-gray-500">
+                Add a person and a date to see the record here.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-6 space-y-4">
+              {vacations.map((vacation, index) => (
+                <li
+                  key={index}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-5 transition hover:bg-emerald-50"
+                >
+                  <div>
+                    <p className="text-lg font-bold text-gray-900">
+                      {vacation.person}
+                    </p>
+
+                    <p className="mt-1 text-sm text-gray-600">
+                      Date:{" "}
+                      <span className="font-semibold text-emerald-700">
+                        {vacation.date}
+                      </span>
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => handleDelete(index)}
+                    className="rounded-lg bg-red-100 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-200"
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }
